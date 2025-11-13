@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>About Us | SafetyHub</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body {
+      background: #0f172a;
+      color: #f8fafc;
+      font-family: "Poppins", sans-serif;
+      margin: 0;
+      padding: 0;
+    }
+
+    header {
+      background: #1e293b;
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid #ef4444;
+    }
+
+    header h1 {
+      font-size: 1.5rem;
+      color: white;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .home-btn {
+      background: #3b82f6;
+      border: none;
+      color: white;
+      padding: 0.6rem 1.2rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .about-container {
+      max-width: 900px;
+      margin: 3rem auto;
+      background: #1e293b;
+      padding: 2.5rem;
+      border-radius: 16px;
+      border: 2px solid rgba(239, 68, 68, 0.3);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+    }
+
+    h2 {
+      color: #ef4444;
+      font-size: 2rem;
+      margin-bottom: 1rem;
+      text-align: center;
+    }
+
+    p {
+      line-height: 1.8;
+      color: #cbd5e1;
+      font-size: 1rem;
+    }
+
+    .highlight {
+      color: #3b82f6;
+      font-weight: 600;
+    }
+
+    .mission, .team, .vision {
+      margin-top: 2.5rem;
+    }
+
+    footer {
+      text-align: center;
+      padding: 2rem 1rem;
+      border-top: 1px solid rgba(255,255,255,0.1);
+      color: #94a3b8;
+      font-size: 0.9rem;
+      background: #0f172a;
+    }
+
+    footer a {
+      color: #ef4444;
+      text-decoration: none;
+      margin: 0 0.5rem;
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1><i data-lucide="shield"></i> SafetyHub</h1>
+    <button class="home-btn" onclick="window.location.href='index.html'">🏠 Home</button>
+  </header>
+
+  <div class="about-container">
+    <h2>About SafetyHub</h2>
+    <p>
+      <strong>SafetyHub</strong> is a next-generation <span class="highlight">Community Safety & Emergency Response Hub</span> 
+      built to make cities safer and more responsive in emergencies. Whether it’s an accident, a fire, or a medical crisis, 
+      SafetyHub connects citizens, verified volunteers, and authorities — instantly and efficiently.
+    </p>
+
+    <div class="mission">
+      <h3>Our Mission</h3>
+      <p>
+        Our mission is simple: <span class="highlight">to save lives by reducing response times</span>.  
+        We believe every second matters during an emergency. That’s why we designed SafetyHub to streamline 
+        SOS alerts, enable live location sharing, and empower communities to take part in keeping their neighborhoods safe.
+      </p>
+    </div>
+
+    <div class="vision">
+      <h3>Our Vision</h3>
+      <p>
+        We envision a future where citizens, responders, and technology work hand-in-hand to create 
+        safer cities — where help is never more than a click away. Through <span class="highlight">AI-driven analytics and real-time safety heatmaps</span>, 
+        SafetyHub helps authorities identify high-risk areas and allocate resources efficiently.
+      </p>
+    </div>
+
+    <div class="team">
+      <h3>Our Team</h3>
+      <p>
+        SafetyHub was created by a passionate group of innovators, developers, and public safety advocates who 
+        believe in using technology for good. Together, we’re building digital bridges between people in need and those ready to help.
+      </p>
+    </div>
+
+    <div class="features">
+      <h3>What We Offer</h3>
+      <ul style="line-height:1.8; color:#cbd5e1;">
+        <li>🚨 One-tap SOS alert with live location sharing.</li>
+        <li>👩‍🚒 Verified volunteer and responder dashboard.</li>
+        <li>📍 Real-time safety heatmaps for city authorities.</li>
+        <li>📊 Live tracking and response status updates.</li>
+        <li>📱 Offline fallback via SMS for rural or low-network areas.</li>
+      </ul>
+    </div>
+  </div>
+
+  <footer>
+    <p>© 2025 SafetyHub. All rights reserved.</p>
+    <p>
+      <a href="privacy.html">Privacy Policy</a> | 
+      <a href="terms.html">Terms of Use</a> | 
+      <a href="cookies.html">Cookies Policy</a>
+    </p>
+  </footer>
+
+  <script>
+    lucide.createIcons();
+  </script>
+</body>
+</html>

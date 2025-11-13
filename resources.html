@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Safety Resources | SafetyHub</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body {
+      background: #0f172a;
+      color: #f8fafc;
+      font-family: "Poppins", sans-serif;
+      margin: 0;
+      padding: 0;
+    }
+
+    header {
+      background: #1e293b;
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid #ef4444;
+    }
+
+    header h1 {
+      font-size: 1.5rem;
+      color: white;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .content {
+      max-width: 900px;
+      margin: 2rem auto;
+      padding: 1.5rem;
+    }
+
+    h2 {
+      color: #ef4444;
+      margin-bottom: 0.5rem;
+      border-left: 4px solid #ef4444;
+      padding-left: 0.5rem;
+    }
+
+    p {
+      color: #cbd5e1;
+      line-height: 1.7;
+      margin-bottom: 1.2rem;
+    }
+
+    ul {
+      list-style-type: "✔️ ";
+      margin-left: 1.5rem;
+      color: #f1f5f9;
+      line-height: 1.8;
+    }
+
+    .resource-card {
+      background: #1e293b;
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin: 1.5rem 0;
+      border: 1px solid rgba(239, 68, 68, 0.2);
+    }
+
+    a {
+      color: #3b82f6;
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    footer {
+      text-align: center;
+      padding: 2rem 0;
+      background: #1e293b;
+      color: #94a3b8;
+      border-top: 2px solid #ef4444;
+    }
+
+    .back-btn {
+      background: #ef4444;
+      color: white;
+      border: none;
+      padding: 0.7rem 1.2rem;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-block;
+      margin-top: 2rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1><i data-lucide="shield"></i> Safety Resources</h1>
+    <button class="back-btn" onclick="window.location.href='index.html'">🏠 Back to Home</button>
+  </header>
+
+  <div class="content">
+    <h2>Emergency Preparedness</h2>
+    <div class="resource-card">
+      <p>In an emergency, quick action saves lives. Here are basic safety measures to keep in mind:</p>
+      <ul>
+        <li>Keep important contacts (ambulance, police, fire) saved on your phone.</li>
+        <li>Know your local hospital and police station locations.</li>
+        <li>Install trusted safety apps like SafetyHub for one-tap SOS.</li>
+        <li>Regularly check your home fire extinguishers and first aid kits.</li>
+      </ul>
+    </div>
+
+    <h2>Volunteer Resources</h2>
+    <div class="resource-card">
+      <p>As a verified SafetyHub responder, you can help your community in times of crisis. Volunteer responsibilities include:</p>
+      <ul>
+        <li>Respond quickly to local emergency alerts.</li>
+        <li>Follow safety and ethical protocols.</li>
+        <li>Report status updates via the responder dashboard.</li>
+        <li>Stay trained in CPR and first-aid practices.</li>
+      </ul>
+      <p>Join as a responder by logging in through the <a href="index.html">SafetyHub main page</a>.</p>
+    </div>
+
+    <h2>National Emergency Helplines (India)</h2>
+    <div class="resource-card">
+      <ul>
+        <li>🚑 Ambulance / Medical: <strong>108</strong></li>
+        <li>🚓 Police Emergency: <strong>100</strong></li>
+        <li>🔥 Fire Department: <strong>101</strong></li>
+        <li>👩‍⚕️ Women Helpline: <strong>1091</strong></li>
+        <li>📞 Disaster Management: <strong>1078</strong></li>
+        <li>🌐 Child Helpline: <strong>1098</strong></li>
+      </ul>
+    </div>
+
+    <h2>Community Awareness</h2>
+    <div class="resource-card">
+      <p>Safety is a shared responsibility. Participate in local safety workshops and awareness programs. Encourage your community to:</p>
+      <ul>
+        <li>Report unsafe conditions and hazards.</li>
+        <li>Share verified information during crises.</li>
+        <li>Promote responsible volunteering.</li>
+      </ul>
+    </div>
+  </div>
+
+  <footer>
+    <p>© 2025 SafetyHub. Empowering Communities. Saving Lives.</p>
+  </footer>
+
+  <script>
+    lucide.createIcons();
+  </script>
+</body>
+</html>

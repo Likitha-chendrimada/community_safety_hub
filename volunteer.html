@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Volunteer Dashboard | SafetyHub</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <style>
+    .dashboard {
+      max-width: 1200px;
+      margin: 2rem auto;
+      padding: 0 2rem;
+    }
+
+    .dashboard h1 {
+      margin-bottom: 2rem;
+      text-align: center;
+    }
+
+    /* Tab Navigation */
+    .tab-navigation {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 2rem;
+      border-bottom: 2px solid rgba(239, 68, 68, 0.3);
+    }
+
+    .tab-btn {
+      background: none;
+      border: none;
+      color: var(--text-gray);
+      padding: 1rem 2rem;
+      cursor: pointer;
+      font-size: 1rem;
+      font-weight: 600;
+      position: relative;
+      transition: all 0.3s;
+    }
+
+    .tab-btn.active {
+      color: var(--primary);
+    }
+
+    .tab-btn.active::after {
+      content: '';
+      position: absolute;
+      bottom: -2px;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: var(--primary);
+    }
+
+    .tab-btn:hover {
+      color: var(--primary);
+    }
+
+    /* Tab Content */
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    /* Filter Section */
+    .filter-section {
+      background: var(--bg-card);
+      padding: 1.5rem;
+      border-radius: 12px;
+      margin-bottom: 2rem;
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .filter-section label {
+      font-weight: 600;
+      color: var(--text-light);
+    }
+
+    .filter-section select {
+      padding: 0.75rem;
+      border-radius: 8px;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      background: var(--bg-dark);
+      color: var(--text-light);
+      font-size: 1rem;
+      min-width: 200px;
+      cursor: pointer;
+    }
+
+    /* Alerts List */
+    .alerts-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .alert-card {
+      background: var(--bg-card);
+      padding: 1.5rem;
+      border-radius: 12px;
+      border-left: 5px solid var(--primary);
+      transition: all 0.3s;
+    }
+
+    .alert-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+    }
+
+    .alert-card h3 {
+      margin-bottom: 0.75rem;
+      color: var(--text-light);
+    }
+
+    .alert-card p {
+      margin: 0.5rem 0;
+      color: var(--text-gray);
+    }
+
+    .alert-card strong {
+      color: var(--text-light);
+    }
+
+    /* Buttons */
+    .take-btn, .resolve-btn {
+      background: var(--success);
+      color: white;
+      border: none;
+      padding: 0.75rem 1.5rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s;
+      margin-top: 1rem;
+      margin-right: 0.5rem;
+    }
+
+    .take-btn:hover, .resolve-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
+    }
+
+    .resolve-btn {
+      background: var(--secondary);
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 0.25rem 0.75rem;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-left: 0.5rem;
+    }
+
+    .status-active {
+      background: rgba(239, 68, 68, 0.2);
+      color: var(--primary);
+    }
+
+    .status-assigned {
+      background: rgba(251, 191, 36, 0.2);
+      color: #fbbf24;
+    }
+
+    .status-resolved {
+      background: rgba(16, 185, 129, 0.2);
+      color: var(--success);
+    }
+
+    /* Notification */
+    .notification {
+      position: fixed;
+      top: 80px;
+      right: 2rem;
+      background: var(--bg-card);
+      padding: 1rem 1.5rem;
+      border-radius: 12px;
+      border-left: 4px solid var(--primary);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+      z-index: 2000;
+      display: none;
+      animation: slideIn 0.3s ease-out;
+    }
+
+    .notification.show {
+      display: block;
+    }
+
+    @keyframes slideIn {
+      from {
+        transform: translateX(400px);
+        opacity: 0;
+      }
+      to {
+        transform: translateX(0);
+        opacity: 1;
+      }
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 3rem;
+      color: var(--text-gray);
+    }
+
+    .empty-state i {
+      width: 64px;
+      height: 64px;
+      margin-bottom: 1rem;
+      opacity: 0.5;
+    }
+  </style>
+</head>
+
+<body>
+  <nav class="navbar">
+    <div class="logo"><i data-lucide="shield-alert"></i> SafetyHub</div>
+    <div style="display:flex; gap:1rem;">
+      <button id="homeButton" class="btn-login" style="background:var(--primary);">🏠 Home</button>
+      <button id="logoutButton" class="btn-login" style="background:var(--danger);">Logout</button>
+    </div>
+  </nav>
+
+  <!-- Notification Toast -->
+  <div id="notification" class="notification">
+    <p id="notificationText"></p>
+  </div>
+
+  <section class="dashboard">
+    <h1>🚨 Volunteer Dashboard</h1>
+
+    <!-- Tab Navigation -->
+    <div class="tab-navigation">
+      <button class="tab-btn active" onclick="switchTab('myAlerts')">
+        My Alerts
+      </button>
+      <button class="tab-btn" onclick="switchTab('notifications')">
+        <span id="notificationBadge" style="display:none; background: var(--primary); color: white; padding: 2px 8px; border-radius: 12px; font-size: 0.75rem; margin-left: 0.5rem;">0</span>
+        Notifications
+      </button>
+      <button class="tab-btn" onclick="switchTab('allVolunteers')">
+        All Volunteers
+      </button>
+    </div>
+
+    <!-- Tab 1: My Alerts with Filter -->
+    <div id="myAlertsTab" class="tab-content active">
+      <div class="filter-section">
+        <label for="statusFilter">Filter by Status:</label>
+        <select id="statusFilter" onchange="filterAlerts()">
+          <option value="all">All Emergencies</option>
+          <option value="active">Active (Unassigned)</option>
+          <option value="assigned">Assigned to Me</option>
+          <option value="responded">Responded by Me</option>
+        </select>
+      </div>
+
+      <div id="myAlertsList" class="alerts-list">
+        <p style="color: var(--text-gray); text-align: center;">Loading emergencies...</p>
+      </div>
+    </div>
+
+    <!-- Tab 2: Notifications -->
+    <div id="notificationsTab" class="tab-content">
+      <div style="background: var(--bg-card); padding: 1.5rem; border-radius: 12px; margin-bottom: 1.5rem; border-left: 4px solid var(--primary);">
+        <h3 style="margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem;">
+          <i data-lucide="bell" style="width: 20px; height: 20px;"></i>
+          Assigned Jobs from Admin
+        </h3>
+        <p style="color: var(--text-gray); font-size: 0.9rem;">
+          View all emergencies assigned to you by administrators
+        </p>
+      </div>
+
+      <div class="filter-section">
+        <label for="notificationEmailFilter">Filter by Assigned To:</label>
+        <select id="notificationEmailFilter" onchange="loadNotifications()">
+          <option value="me">My Assignments</option>
+          <option value="all">All Assigned Jobs</option>
+        </select>
+        <select id="notificationVolunteerFilter" style="display:none;" onchange="loadNotifications()">
+          <option value="">Select volunteer...</option>
+        </select>
+      </div>
+
+      <div id="notificationsList" class="alerts-list">
+        <p style="color: var(--text-gray); text-align: center;">Loading notifications...</p>
+      </div>
+    </div>
+
+    <!-- Tab 3: All Volunteers -->
+    <div id="allVolunteersTab" class="tab-content">
+      <div class="filter-section">
+        <label for="volunteerFilter">Select Volunteer:</label>
+        <select id="volunteerFilter" onchange="filterByVolunteer()">
+          <option value="">Loading volunteers...</option>
+        </select>
+      </div>
+
+      <div id="volunteerAlertsList" class="alerts-list">
+        <div class="empty-state">
+          <i data-lucide="user-check"></i>
+          <p>Select a volunteer to view their assigned emergencies</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { 
+  getFirestore, collection, onSnapshot, query, orderBy, updateDoc, doc, where, getDocs 
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { 
+  getAuth, onAuthStateChanged, signOut 
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+
+// Firebase Config
+const firebaseConfig = {
+  apiKey: "AIzaSyCg2eRlUK7dC9xAZXBXJlPByUKjfkJ9SYI",
+  authDomain: "community-safety-hub.firebaseapp.com",
+  projectId: "community-safety-hub",
+  storageBucket: "community-safety-hub.firebasestorage.app",
+  messagingSenderId: "648931280683",
+  appId: "1:648931280683:web:52db994a20ebdee8dda76e"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const auth = getAuth(app);
+
+let currentUserEmail = null;
+let allAlerts = [];
+let allVolunteers = [];
+
+// Check authentication
+onAuthStateChanged(auth, async (user) => {
+  if (user) {
+    currentUserEmail = user.email;
+    console.log("Logged in as:", currentUserEmail);
+    await loadVolunteers();
+    startAlertsListener();
+  } else {
+    window.location.href = "index.html";
+  }
+});
+
+// Load all volunteers
+async function loadVolunteers() {
+  try {
+    const q = query(collection(db, "users"), where("role", "==", "Volunteer"));
+    const snapshot = await getDocs(q);
+    
+    allVolunteers = [];
+    snapshot.forEach((doc) => {
+      const data = doc.data();
+      allVolunteers.push(data.email);
+    });
+
+    // Populate volunteer dropdown for "All Volunteers" tab
+    const volunteerFilter = document.getElementById("volunteerFilter");
+    volunteerFilter.innerHTML = '<option value="">Select a volunteer...</option>';
+    
+    allVolunteers.forEach(email => {
+      const option = document.createElement("option");
+      option.value = email;
+      option.textContent = email;
+      volunteerFilter.appendChild(option);
+    });
+
+    // Populate volunteer dropdown for "Notifications" tab
+    const notificationVolunteerFilter = document.getElementById("notificationVolunteerFilter");
+    notificationVolunteerFilter.innerHTML = '<option value="">Select volunteer...</option>';
+    
+    allVolunteers.forEach(email => {
+      const option = document.createElement("option");
+      option.value = email;
+      option.textContent = email;
+      notificationVolunteerFilter.appendChild(option);
+    });
+
+  } catch (error) {
+    console.error("Error loading volunteers:", error);
+  }
+}
+
+// Listen to alerts in real-time
+function startAlertsListener() {
+  const q = query(collection(db, "alerts"), orderBy("timestamp", "desc"));
+  
+  onSnapshot(q, (snapshot) => {
+    const previousAssignments = new Set(
+      allAlerts
+        .filter(a => a.assignedVolunteer === currentUserEmail)
+        .map(a => a.id)
+    );
+
+    allAlerts = [];
+    snapshot.forEach((doc) => {
+      allAlerts.push({ id: doc.id, ...doc.data() });
+    });
+
+    // Check for new assignments
+    allAlerts.forEach(alert => {
+      if (alert.assignedVolunteer === currentUserEmail && 
+          !previousAssignments.has(alert.id) && 
+          !alert.resolved) {
+        showNotification(`New emergency assigned: ${alert.type} in ${alert.city}`);
+      }
+    });
+
+    filterAlerts();
+    loadNotifications(); // Update notifications tab
+  });
+}
+
+// Show notification
+function showNotification(message) {
+  const notification = document.getElementById("notification");
+  const notificationText = document.getElementById("notificationText");
+  
+  notificationText.textContent = message;
+  notification.classList.add("show");
+
+  // Auto-hide after 5 seconds
+  setTimeout(() => {
+    notification.classList.remove("show");
+  }, 5000);
+
+  // Play notification sound (if browser allows)
+  try {
+    const audio = new Audio('data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBDGG0fPTgjMGHm7A7+OZSBAQW6/q4aJPFAZMouPzvmwhBDGG0fPTgjMGHm7A7+OZSBAQW6/q4aJPFAZMouPzvmwhBDGG0fPTgjMGHm7A7+OZSBAQW6/q4aJPFAZMouPzvmwhBDGG0fPTgjMGHm7A7+OZSBAQW6/q4aJPFAZMouPzvmwhBDGG0fPTgjMGHm7A7+OZSBAQW6/q4aJPFAZMouPzvmwhBDGG0fPTgjMGHm7A7+OZSBAQW6/q4aJPFAZMouPzvmwhBDGG0fPTgjMGHm7A7+OZSBAQW6/q4aJPFAZMouPzvmwhBDGG0fPTgjMGHm7A7+OZSBAQW6/q4aJPFAZMouPz');
+    audio.play().catch(() => {});
+  } catch(e) {}
+}
+
+// Filter alerts for "My Alerts" tab
+window.filterAlerts = function() {
+  const statusFilter = document.getElementById("statusFilter").value;
+  const myAlertsList = document.getElementById("myAlertsList");
+  
+  let filteredAlerts = allAlerts;
+
+  if (statusFilter === "active") {
+    filteredAlerts = allAlerts.filter(a => !a.assignedVolunteer && !a.takenBy && !a.resolved);
+  } else if (statusFilter === "assigned") {
+    filteredAlerts = allAlerts.filter(a => a.assignedVolunteer === currentUserEmail && !a.resolved);
+  } else if (statusFilter === "responded") {
+    filteredAlerts = allAlerts.filter(a => a.takenBy === currentUserEmail);
+  }
+
+  renderAlerts(filteredAlerts, myAlertsList, true);
+};
+
+// Load notifications (assigned jobs)
+window.loadNotifications = function() {
+  const notificationsList = document.getElementById("notificationsList");
+  const emailFilter = document.getElementById("notificationEmailFilter").value;
+  const volunteerFilter = document.getElementById("notificationVolunteerFilter");
+  const specificVolunteerFilter = document.getElementById("notificationVolunteerFilter").value;
+  
+  // Show/hide volunteer dropdown based on filter selection
+  if (emailFilter === "all") {
+    volunteerFilter.style.display = "inline-block";
+  } else {
+    volunteerFilter.style.display = "none";
+  }
+  
+  let assignedAlerts = [];
+  
+  if (emailFilter === "me") {
+    // Show only current user's assignments
+    assignedAlerts = allAlerts.filter(a => 
+      a.assignedVolunteer === currentUserEmail
+    );
+  } else if (emailFilter === "all") {
+    if (specificVolunteerFilter) {
+      // Show specific volunteer's assignments
+      assignedAlerts = allAlerts.filter(a => 
+        a.assignedVolunteer === specificVolunteerFilter
+      );
+    } else {
+      // Show all assigned jobs
+      assignedAlerts = allAlerts.filter(a => a.assignedVolunteer);
+    }
+  }
+
+  // Update notification badge (only for current user's unresponded assignments)
+  const myUnrespondedCount = allAlerts.filter(a => 
+    a.assignedVolunteer === currentUserEmail && !a.takenBy && !a.resolved
+  ).length;
+  const badge = document.getElementById("notificationBadge");
+  if (myUnrespondedCount > 0) {
+    badge.textContent = myUnrespondedCount;
+    badge.style.display = "inline-block";
+  } else {
+    badge.style.display = "none";
+  }
+
+  if (assignedAlerts.length === 0) {
+    const emptyMessage = emailFilter === "all" && !specificVolunteerFilter 
+      ? "No jobs have been assigned by admin yet"
+      : specificVolunteerFilter 
+      ? `No jobs assigned to ${specificVolunteerFilter}`
+      : "No jobs assigned to you yet";
+    
+    notificationsList.innerHTML = `
+      <div class="empty-state">
+        <i data-lucide="bell-off"></i>
+        <p>${emptyMessage}</p>
+      </div>
+    `;
+    lucide.createIcons();
+    return;
+  }
+
+  notificationsList.innerHTML = "";
+
+  assignedAlerts.forEach(alert => {
+    const card = document.createElement("div");
+    card.classList.add("alert-card");
+
+    const isMyAlert = alert.assignedVolunteer === currentUserEmail;
+
+    // Highlight unresponded assignments
+    if (!alert.takenBy && !alert.resolved) {
+      card.style.borderLeft = "5px solid #fbbf24";
+      card.style.background = "rgba(251, 191, 36, 0.05)";
+    } else if (alert.resolved) {
+      card.style.borderLeft = "5px solid #10b981";
+    }
+
+    const statusText = 
+      alert.resolved ? "✅ Resolved" :
+      alert.takenBy ? `🟢 Accepted by ${alert.takenBy}` :
+      "⏳ Awaiting Response";
+
+    const statusClass = 
+      alert.resolved ? "status-resolved" :
+      alert.takenBy ? "status-assigned" : "status-active";
+
+    let actionButtons = "";
+    // Only show action buttons for current user's assignments
+    if (isMyAlert && !alert.resolved) {
+      if (!alert.takenBy) {
+        actionButtons += `<button class="take-btn" data-id="${alert.id}" style="background: #fbbf24;">⚡ Accept Now</button>`;
+      }
+      if (alert.takenBy === currentUserEmail) {
+        actionButtons += `<button class="resolve-btn" data-id="${alert.id}">✅ Mark as Resolved</button>`;
+      }
+    }
+
+    const timeAgo = getTimeAgo(alert.timestamp?.seconds);
+
+    card.innerHTML = `
+      <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 0.75rem;">
+        <h3 style="margin: 0;">${alert.type} Emergency</h3>
+        <span class="status-badge ${statusClass}">${statusText}</span>
+      </div>
+      <p><strong>📍 Location:</strong> ${alert.city}</p>
+      <p><strong>👤 Assigned to:</strong> ${alert.assignedVolunteer}</p>
+      <p><strong>🕐 Assigned:</strong> ${new Date(alert.timestamp?.seconds * 1000).toLocaleString()}</p>
+      <p style="color: var(--warning); font-size: 0.85rem; margin-top: 0.5rem;">
+        <i data-lucide="clock" style="width: 14px; height: 14px;"></i> ${timeAgo}
+      </p>
+      ${actionButtons}
+    `;
+
+    notificationsList.appendChild(card);
+  });
+
+  lucide.createIcons();
+};
+
+// Helper function to calculate time ago
+function getTimeAgo(seconds) {
+  if (!seconds) return "Just now";
+  
+  const now = Math.floor(Date.now() / 1000);
+  const diff = now - seconds;
+  
+  if (diff < 60) return "Just now";
+  if (diff < 3600) return `${Math.floor(diff / 60)} minutes ago`;
+  if (diff < 86400) return `${Math.floor(diff / 3600)} hours ago`;
+  return `${Math.floor(diff / 86400)} days ago`;
+}
+
+// Filter alerts by selected volunteer
+window.filterByVolunteer = function() {
+  const selectedVolunteer = document.getElementById("volunteerFilter").value;
+  const volunteerAlertsList = document.getElementById("volunteerAlertsList");
+
+  if (!selectedVolunteer) {
+    volunteerAlertsList.innerHTML = `
+      <div class="empty-state">
+        <i data-lucide="user-check"></i>
+        <p>Select a volunteer to view their assigned emergencies</p>
+      </div>
+    `;
+    lucide.createIcons();
+    return;
+  }
+
+  const filteredAlerts = allAlerts.filter(a => 
+    a.assignedVolunteer === selectedVolunteer || a.takenBy === selectedVolunteer
+  );
+
+  renderAlerts(filteredAlerts, volunteerAlertsList, false);
+};
+
+// Render alerts
+function renderAlerts(alerts, container, showActions) {
+  container.innerHTML = "";
+
+  if (alerts.length === 0) {
+    container.innerHTML = `
+      <div class="empty-state">
+        <i data-lucide="inbox"></i>
+        <p>No emergencies found</p>
+      </div>
+    `;
+    lucide.createIcons();
+    return;
+  }
+
+  alerts.forEach(alert => {
+    const card = document.createElement("div");
+    card.classList.add("alert-card");
+
+    const statusClass = 
+      alert.resolved ? "status-resolved" :
+      alert.assignedVolunteer ? "status-assigned" : "status-active";
+    
+    const statusText = 
+      alert.resolved ? "✅ Resolved" :
+      alert.assignedVolunteer ? `🟡 Assigned to ${alert.assignedVolunteer}` :
+      alert.takenBy ? `🟡 Taken by ${alert.takenBy}` : "🔴 Active";
+
+    let actionButtons = "";
+    
+    if (showActions && !alert.resolved) {
+      // Show "Take Job" button for unassigned emergencies (active ones)
+      if (!alert.takenBy && !alert.assignedVolunteer) {
+        actionButtons += `<button class="take-btn" data-id="${alert.id}">🟢 Take Job</button>`;
+      }
+      // Show "Accept Job" button for emergencies assigned to current user
+      else if (!alert.takenBy && alert.assignedVolunteer === currentUserEmail) {
+        actionButtons += `<button class="take-btn" data-id="${alert.id}">🟢 Accept Job</button>`;
+      }
+      // Show "Mark as Resolved" for jobs taken by current user or assigned to them
+      if (alert.takenBy === currentUserEmail || alert.assignedVolunteer === currentUserEmail) {
+        actionButtons += `<button class="resolve-btn" data-id="${alert.id}">✅ Mark as Resolved</button>`;
+      }
+    }
+
+    card.innerHTML = `
+      <h3>${alert.type} Emergency <span class="status-badge ${statusClass}">${statusText}</span></h3>
+      <p><strong>📍 Location:</strong> ${alert.city}</p>
+      <p><strong>🕐 Time:</strong> ${new Date(alert.timestamp?.seconds * 1000).toLocaleString()}</p>
+      ${alert.assignedVolunteer ? `<p><strong>👤 Assigned to:</strong> ${alert.assignedVolunteer}</p>` : ''}
+      ${alert.takenBy ? `<p><strong>👤 Taken by:</strong> ${alert.takenBy}</p>` : ''}
+      ${actionButtons}
+    `;
+
+    container.appendChild(card);
+  });
+
+  lucide.createIcons();
+}
+
+// Handle button clicks
+document.addEventListener("click", async (e) => {
+  if (e.target.classList.contains("take-btn")) {
+    const alertId = e.target.getAttribute("data-id");
+    if (confirm("Do you want to accept this emergency job?")) {
+      try {
+        await updateDoc(doc(db, "alerts", alertId), { 
+          takenBy: currentUserEmail 
+        });
+        showNotification("✅ You have accepted this job!");
+      } catch (error) {
+        console.error("Error taking job:", error);
+        alert("❌ Failed to accept job.");
+      }
+    }
+  }
+
+  if (e.target.classList.contains("resolve-btn")) {
+    const alertId = e.target.getAttribute("data-id");
+    if (confirm("Mark this alert as resolved?")) {
+      try {
+        await updateDoc(doc(db, "alerts", alertId), { 
+          resolved: true 
+        });
+        showNotification("✅ Alert marked as resolved!");
+      } catch (error) {
+        console.error("Error resolving alert:", error);
+        alert("❌ Failed to resolve alert.");
+      }
+    }
+  }
+});
+
+// Tab switching
+window.switchTab = function(tabName) {
+  // Update tab buttons
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.classList.remove('active');
+  });
+  event.target.classList.add('active');
+
+  // Update tab content
+  document.querySelectorAll('.tab-content').forEach(content => {
+    content.classList.remove('active');
+  });
+
+  if (tabName === 'myAlerts') {
+    document.getElementById('myAlertsTab').classList.add('active');
+    filterAlerts();
+  } else if (tabName === 'notifications') {
+    document.getElementById('notificationsTab').classList.add('active');
+    loadNotifications();
+  } else if (tabName === 'allVolunteers') {
+    document.getElementById('allVolunteersTab').classList.add('active');
+    filterByVolunteer();
+  }
+
+  lucide.createIcons();
+};
+
+// Home button
+document.getElementById("homeButton").addEventListener("click", () => {
+  window.location.href = "index.html";
+});
+
+// Logout button
+document.getElementById("logoutButton").addEventListener("click", async () => {
+  await signOut(auth);
+  alert("👋 Logged out successfully!");
+  window.location.href = "index.html";
+});
+
+// Initialize icons
+lucide.createIcons();
+</script>
+
+</body>
+</html>
